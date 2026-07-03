@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casper Cuisine</title>
+  <meta name="description" content="Casper Cuisine — Hauntingly Delicious. Dine-in, Takeout & Delivery. Soan Gardens, Islamabad." />
+
+  <!-- Google Fonts — must be first, before any other styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       CSS CUSTOM PROPERTIES (Design Tokens)
+       ===================================================================== */
+    :root {
+      /* Brand colors */
+      --color-bg:           #050508;       /* Deep near-black background */
+      --color-bg-card:      #0b0b14;       /* Slightly lighter card background */
+      --color-bg-footer:    #030305;       /* Footer background */
+      --color-fg:           #F5F0E8;       /* Warm white/cream — headings, text */
+      --color-muted:        rgba(245, 240, 232, 0.5); /* Dimmed text */
+      --color-gold:         #FFD500;       /* Vibrant golden yellow — accent */
+      --color-gold-glow:    rgba(255, 213, 0, 0.5);
+      --color-ghost-glow:   rgba(245, 240, 232, 0.4);
+      --color-whatsapp:     #25D366;
+
+      /* Glass card effect */
+      --glass-bg:           rgba(255, 255, 255, 0.04);
+      --glass-border:       rgba(255, 255, 255, 0.07);
+      --glass-blur:         16px;
+
+      /* Fonts */
+      --font-heading: 'Pacifico', cursive;
+      --font-body:    'Outfit', sans-serif;
+
+      /* Spacing & radius */
+      --radius-card: 1.5rem;
+      --container:   1200px;
+    }
+
+    /* =====================================================================
+       RESET & BASE STYLES
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--color-bg);
+      color: var(--color-fg);
+      overflow-x: hidden;
+      line-height: 1.6;
+      /* Subtle noise texture overlay */
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: var(--font-body);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    img, svg {
+      display: block;
+    }
+
+    /* =====================================================================
+       LAYOUT UTILITIES
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* =====================================================================
+       GLASS CARD UTILITY
+       ===================================================================== */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+    }
+
+    /* =====================================================================
+       SHIMMER BORDER — rotating conic-gradient behind a card
+       Usage: wrap card in .shimmer-border > .shimmer-inner
+       ===================================================================== */
+    .shimmer-border {
+      position: relative;
+      border-radius: var(--radius-card);
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    /* The spinning gradient layer sits behind everything */
+    .shimmer-border::before {
+      content: '';
+      position: absolute;
+      inset: -100%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 60%,
+        #F5F0E8 80%,
+        #FFD500 100%
+      );
+      animation: shimmer-spin 4s linear infinite;
+      border-radius: inherit;
+    }
+
+    .shimmer-inner {
+      position: relative;
+      z-index: 1;
+      background: rgba(11, 11, 20, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: calc(var(--radius-card) - 2px);
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =====================================================================
+       KEYFRAME ANIMATIONS
+       ===================================================================== */
+
+    /* Ghost floating bob */
+    @keyframes ghost-float {
+      0%, 100% { transform: translateY(-15px); }
+      50%       { transform: translateY(15px);  }
+    }
+
+    /* Ghost ambient glow pulse */
+    @keyframes glow-pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.5;
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 0.2;
+      }
+    }
+
+    /* Rotating shimmer border */
+    @keyframes shimmer-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Animated wavy line drifting */
+    @keyframes wave-drift {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Infinite marquee scroll (reviews) */
+    @keyframes marquee-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Pulsing ping dot */
+    @keyframes ping {
+      0%        { transform: scale(1); opacity: 1; }
+      75%, 100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    /* Scroll-reveal: elements fade + slide in when entering viewport */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.from-left {
+      transform: translateX(-50px);
+    }
+    .reveal.from-right {
+      transform: translateX(50px);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Staggered reveal delays for menu cards */
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.3s; }
+    .reveal-delay-3 { transition-delay: 0.5s; }
+
+    /* =====================================================================
+       NAVBAR
+       ===================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 1.25rem 0;
+      transition: background 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Applied via JS when page is scrolled */
+    .navbar.scrolled {
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.75rem 0;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Logo */
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .navbar-logo .logo-ghost {
+      width: 2rem;
+      height: 2rem;
+      filter: drop-shadow(0 0 8px rgba(245, 240, 232, 0.6));
+    }
+
+    .navbar-logo .logo-text {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      color: var(--color-fg);
+      margin-top: 4px; /* Pacifico baseline offset */
+    }
+
+    /* Desktop nav links */
+    .navbar-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .navbar-links button {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--color-fg);
+      transition: color 0.2s;
+    }
+
+    .navbar-links button:hover {
+      color: var(--color-gold);
+    }
+
+    /* Order Now CTA */
+    .btn-order {
+      display: inline-block;
+      background: var(--color-gold);
+      color: #050508;
+      padding: 0.5rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 0 15px var(--color-gold-glow);
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+
+    .btn-order:hover {
+      box-shadow: 0 0 28px rgba(255, 213, 0, 0.8);
+      transform: translateY(-2px);
+    }
+
+    /* Hamburger button (mobile only) */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--color-fg);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    /* Mobile fullscreen menu overlay */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu .close-btn {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      color: var(--color-fg);
+      font-size: 2rem;
+      line-height: 1;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .mobile-menu button {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      color: var(--color-fg);
+      transition: color 0.2s;
+    }
+
+    .mobile-menu button:hover {
+      color: var(--color-gold);
+    }
+
+    .mobile-menu .btn-order-mobile {
+      background: var(--color-gold);
+      color: #050508;
+      padding: 0.75rem 2.5rem;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 1rem;
+      box-shadow: 0 0 20px rgba(255, 213, 0, 0.4);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    /* =====================================================================
+       HERO SECTION
+       ===================================================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 5rem;
+      overflow: hidden;
+      background: radial-gradient(
+        circle at center,
+        rgba(11, 11, 20, 0.5) 0%,
+        rgba(5, 5, 8, 1) 100%
+      );
+    }
+
+    .hero .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    /* Hero — Left side (text) */
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+
+    /* Rating badge */
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 0.4rem 1rem;
+      backdrop-filter: blur(8px);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .rating-badge .star-icon {
+      color: var(--color-gold);
+      filter: drop-shadow(0 0 5px rgba(255, 213, 0, 0.8));
+      font-size: 1rem;
+    }
+
+    /* Hero heading */
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(3.5rem, 8vw, 6rem);
+      color: var(--color-fg);
+      line-height: 1.1;
+      text-shadow: 0 0 20px rgba(245, 240, 232, 0.3);
+    }
+
+    /* Tagline */
+    .hero-tagline {
+      font-size: 1.3rem;
+      font-weight: 300;
+      color: var(--color-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Animated wavy yellow line */
+    .wave-line-wrapper {
+      width: 12rem;
+      height: 1.5rem;
+      overflow: hidden;
+      position: relative;
+      margin: 0.25rem 0;
+    }
+
+    /* Two copies of the wave SVG placed side by side, 
+       then the container is shifted left at half speed for infinite drift */
+    .wave-line-inner {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      animation: wave-drift 3s linear infinite;
+    }
+
+    .wave-line-inner svg {
+      width: 50%;
+      height: 100%;
+    }
+
+    /* Hero CTA buttons */
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--color-gold);
+      color: #050508;
+      padding: 0.75rem 2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 0 20px rgba(255, 213, 0, 0.4);
+      transition: box-shadow 0.3s, transform 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 35px rgba(255, 213, 0, 0.75);
+      transform: translateY(-3px);
+    }
+
+    .btn-ghost-outline {
+      display: inline-block;
+      background: var(--glass-bg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--color-fg);
+      padding: 0.75rem 2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.3s, border-color 0.3s;
+      cursor: pointer;
+    }
+
+    .btn-ghost-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 213, 0, 0.5);
+    }
+
+    /* Hero — Right side (ghost mascot) */
+    .hero-mascot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      min-height: 400px;
+    }
+
+    /* Ambient radial glow behind the ghost */
+    .ghost-glow {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(245, 240, 232, 0.25) 0%,
+        rgba(245, 240, 232, 0.08) 50%,
+        transparent 70%
+      );
+      animation: glow-pulse 4s ease-in-out infinite;
+    }
+
+    /* The ghost SVG itself */
+    .ghost-svg {
+      position: relative;
+      z-index: 1;
+      width: 300px;
+      height: 300px;
+      filter: drop-shadow(0 0 40px rgba(245, 240, 232, 0.5));
+      animation: ghost-float 4s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       ABOUT SECTION
+       ===================================================================== */
+    .about {
+      padding: 6rem 0;
+      position: relative;
+    }
+
+    .about-card-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .about-card-inner {
+      padding: 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .about-heading {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      color: var(--color-gold);
+      margin-bottom: 1.25rem;
+      text-shadow: 0 0 8px rgba(255, 213, 0, 0.4);
+    }
+
+    .about-text {
+      color: var(--color-muted);
+      font-size: 1.05rem;
+      line-height: 1.75;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Opening hours pill */
+    .hours-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 1rem;
+      padding: 0.75rem 1.25rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .hours-pill svg {
+      color: var(--color-gold);
+      filter: drop-shadow(0 0 5px rgba(255, 213, 0, 0.5));
+    }
+
+    /* Service rows (Dine-in / Takeout / Delivery) */
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .service-item {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 1.1rem 1.25rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 1rem;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .service-item:hover {
+      border-color: rgba(255, 213, 0, 0.4);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .service-icon-wrap {
+      background: rgba(255, 213, 0, 0.1);
+      border-radius: 50%;
+      padding: 0.6rem;
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .service-icon-wrap svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      color: var(--color-gold);
+    }
+
+    .service-label {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .service-sub {
+      font-size: 0.85rem;
+      color: var(--color-muted);
+      margin-top: 0.1rem;
+    }
+
+    /* Price range badge shown inside about on mobile */
+    .price-badge {
+      display: inline-block;
+      background: rgba(255, 213, 0, 0.12);
+      border: 1px solid rgba(255, 213, 0, 0.25);
+      color: var(--color-gold);
+      border-radius: 999px;
+      padding: 0.25rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    /* =====================================================================
+       MENU SECTION
+       ===================================================================== */
+    .menu {
+      padding: 6rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ambient background glow */
+    .menu::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 24rem;
+      height: 24rem;
+      background: rgba(255, 213, 0, 0.04);
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 5rem;
+    }
+
+    .section-heading h2 {
+      font-family: var(--font-heading);
+      font-size: 3rem;
+      color: var(--color-fg);
+      margin-bottom: 0.75rem;
+      text-shadow: 0 0 8px rgba(245, 240, 232, 0.2);
+    }
+
+    .section-heading p {
+      color: var(--color-muted);
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Each menu card wrapper — used for 3D tilt via JS */
+    .menu-card-wrap {
+      perspective: 1000px;
+      height: 320px;
+    }
+
+    /* Inner card (rotates with 3D tilt) */
+    .menu-card-tilt {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.15s ease;
+      transform-style: preserve-3d;
+    }
+
+    /* Plain card (non-highlighted) */
+    .menu-card {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-card);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .menu-card:hover {
+      border-color: rgba(255, 213, 0, 0.45);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Highlighted card (Zinger Burger) — uses shimmer border inside */
+    .menu-card-highlight-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: var(--radius-card);
+      padding: 2px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(255, 213, 0, 0.12);
+    }
+
+    .menu-card-highlight-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -100%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 70%,
+        #F5F0E8 85%,
+        #FFD500 100%
+      );
+      animation: shimmer-spin 4s linear infinite;
+    }
+
+    .menu-card-highlight-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: calc(var(--radius-card) - 2px);
+      background: rgba(11, 11, 20, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5rem 2rem;
+      transition: background 0.3s;
+    }
+
+    .menu-card-highlight-inner:hover {
+      background: rgba(11, 11, 20, 0.85);
+    }
+
+    /* Chef's Pick badge */
+    .chefs-badge {
+      position: absolute;
+      top: 1.1rem;
+      right: 1.1rem;
+      background: var(--color-gold);
+      color: #050508;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      animation: pulse-badge 2s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(255, 213, 0, 0.5);
+      letter-spacing: 0.02em;
+    }
+
+    @keyframes pulse-badge {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 213, 0, 0.5); }
+      50%       { box-shadow: 0 0 22px rgba(255, 213, 0, 0.85); }
+    }
+
+    /* Menu card icon */
+    .menu-icon {
+      width: 4rem;
+      height: 4rem;
+      margin-bottom: 1.5rem;
+      transition: transform 0.4s ease;
+    }
+
+    .menu-card:hover .menu-icon,
+    .menu-card-highlight-inner:hover .menu-icon {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    .menu-card-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      transition: color 0.3s;
+    }
+
+    .menu-card:hover .menu-card-title {
+      color: var(--color-gold);
+    }
+
+    .menu-card-highlight-inner .menu-card-title {
+      color: var(--color-gold);
+    }
+
+    .menu-card-desc {
+      color: var(--color-muted);
+      font-size: 0.95rem;
+    }
+
+    /* =====================================================================
+       REVIEWS SECTION
+       ===================================================================== */
+    .reviews {
+      padding: 6rem 0;
+      background: #08080C;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    .reviews-title {
+      text-align: center;
+      font-family: var(--font-heading);
+      font-size: 3rem;
+      color: var(--color-gold);
+      margin-bottom: 4rem;
+      text-shadow: 0 0 8px rgba(255, 213, 0, 0.4);
+    }
+
+    /* Marquee track */
+    .marquee-outer {
+      width: 100%;
+      overflow: hidden;
+      padding: 1rem 0;
+    }
+
+    /* The track contains duplicated cards for seamless loop */
+    .marquee-track {
+      display: flex;
+      gap: 1.5rem;
+      width: max-content;
+      animation: marquee-scroll 30s linear infinite;
+    }
+
+    /* Pause on hover */
+    .marquee-outer:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* Individual review card */
+    .review-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-card);
+      padding: 2rem;
+      width: 300px;
+      flex-shrink: 0;
+      transition: border-color 0.3s;
+    }
+
+    .review-card:hover {
+      border-color: rgba(255, 213, 0, 0.3);
+    }
+
+    .review-stars {
+      display: flex;
+      gap: 2px;
+      color: var(--color-gold);
+      filter: drop-shadow(0 0 4px rgba(255, 213, 0, 0.5));
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .review-text {
+      color: rgba(245, 240, 232, 0.9);
+      font-style: italic;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    .review-author {
+      color: var(--color-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* Rating summary block */
+    .rating-summary {
+      max-width: 780px;
+      margin: 6rem auto 0;
+      padding: 3.5rem;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .rating-score {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .rating-number {
+      font-family: var(--font-heading);
+      font-size: 4.5rem;
+      color: var(--color-fg);
+      text-shadow: 0 0 20px rgba(245, 240, 232, 0.4);
+      line-height: 1;
+    }
+
+    .rating-stars {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      color: var(--color-gold);
+      filter: drop-shadow(0 0 6px rgba(255, 213, 0, 0.6));
+      margin: 0.75rem 0;
+      font-size: 1.3rem;
+    }
+
+    .rating-count {
+      color: var(--color-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Star distribution bars */
+    .star-bars {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .star-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .star-bar-label {
+      width: 2.5rem;
+      text-align: right;
+      color: var(--color-fg);
+      flex-shrink: 0;
+    }
+
+    .star-bar-track {
+      flex: 1;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .star-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: var(--color-gold);
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(255, 213, 0, 0.5);
+      width: 0%;  /* starts at 0, animated via JS when scrolled into view */
+      transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .star-bar-pct {
+      width: 2rem;
+      text-align: right;
+      color: var(--color-muted);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       LOCATION SECTION
+       ===================================================================== */
+    .location {
+      padding: 6rem 0;
+      position: relative;
+    }
+
+    .location-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .location-heading {
+      font-family: var(--font-heading);
+      font-size: 3rem;
+      color: var(--color-fg);
+      margin-bottom: 1.25rem;
+      text-shadow: 0 0 8px rgba(245, 240, 232, 0.2);
+    }
+
+    .location-subtext {
+      color: var(--color-muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Address card */
+    .address-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      border-radius: var(--radius-card);
+      background: var(--glass-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 1.5rem;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .address-card:hover {
+      border-color: rgba(255, 213, 0, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Pulsing ping on the MapPin icon */
+    .pin-wrapper {
+      position: relative;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ping-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      background: var(--color-gold);
+      border-radius: 50%;
+      animation: ping 1.8s ease-out infinite;
+    }
+
+    .pin-wrapper svg {
+      width: 2rem;
+      height: 2rem;
+      color: var(--color-gold);
+      filter: drop-shadow(0 0 6px rgba(255, 213, 0, 0.5));
+      transition: transform 0.3s;
+    }
+
+    .address-card:hover .pin-wrapper svg {
+      transform: scale(1.12);
+    }
+
+    .address-card h3 {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .address-card p {
+      color: var(--color-muted);
+      line-height: 1.6;
+    }
+
+    /* Contact buttons grid */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .contact-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem;
+      border-radius: var(--radius-card);
+      background: var(--glass-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .contact-card.phone-card:hover {
+      border-color: rgba(255, 213, 0, 0.4);
+      box-shadow: 0 0 20px rgba(255, 213, 0, 0.1);
+    }
+
+    .contact-card.whatsapp-card:hover {
+      border-color: rgba(37, 211, 102, 0.4);
+      box-shadow: 0 0 20px rgba(37, 211, 102, 0.1);
+    }
+
+    .contact-icon-wrap {
+      border-radius: 50%;
+      padding: 0.65rem;
+      display: flex;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .phone-icon-wrap {
+      background: rgba(255, 213, 0, 0.1);
+    }
+
+    .phone-card:hover .phone-icon-wrap {
+      background: rgba(255, 213, 0, 0.2);
+    }
+
+    .whatsapp-icon-wrap {
+      background: rgba(37, 211, 102, 0.1);
+    }
+
+    .whatsapp-card:hover .whatsapp-icon-wrap {
+      background: rgba(37, 211, 102, 0.2);
+    }
+
+    .contact-icon-wrap svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      transition: transform 0.3s;
+    }
+
+    .contact-card:hover .contact-icon-wrap svg {
+      transform: scale(1.12);
+    }
+
+    .contact-label {
+      font-size: 0.8rem;
+      color: var(--color-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .contact-value {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* Map embed container */
+    .map-wrap {
+      height: 500px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 6px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .map-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: calc(var(--radius-card) - 6px);
+      overflow: hidden;
+    }
+
+    .map-inner iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      filter: grayscale(100%) contrast(1.2) opacity(0.75);
+      transition: filter 0.6s ease;
+    }
+
+    .map-inner:hover iframe {
+      filter: grayscale(0%) contrast(1) opacity(1);
+    }
+
+    /* =====================================================================
+       FOOTER
+       ===================================================================== */
+    .footer {
+      background: var(--color-bg-footer);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 6rem 0 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Soft golden ambient glow at the bottom */
+    .footer::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80vw;
+      height: 50%;
+      background: rgba(255, 213, 0, 0.04);
+      filter: blur(150px);
+      pointer-events: none;
+    }
+
+    .footer-main {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2.5rem;
+      margin-bottom: 4rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Footer logo */
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+    }
+
+    .footer-logo .logo-ghost {
+      width: 3rem;
+      height: 3rem;
+      filter: drop-shadow(0 0 14px rgba(245, 240, 232, 0.4));
+    }
+
+    .footer-logo .logo-text {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      color: var(--color-fg);
+      margin-top: 4px;
+    }
+
+    /* Footer nav links */
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .footer-links button {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-muted);
+      transition: color 0.2s;
+    }
+
+    .footer-links button:hover {
+      color: var(--color-gold);
+    }
+
+    /* Footer bottom bar */
+    .footer-bottom {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--color-muted);
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =====================================================================
+       BACK-TO-TOP BUTTON (fixed, appears after scrolling down)
+       ===================================================================== */
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 150;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      border-radius: 50%;
+      width: 3rem;
+      height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+      color: var(--color-fg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s, background 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .back-to-top:hover {
+      background: var(--color-gold);
+      color: #050508;
+      box-shadow: 0 0 22px rgba(255, 213, 0, 0.6);
+    }
+
+    .back-to-top svg {
+      width: 1.4rem;
+      height: 1.4rem;
+      transition: transform 0.2s;
+    }
+
+    .back-to-top:hover svg {
+      transform: translateY(-2px);
+    }
+
+    /* =====================================================================
+       RESPONSIVE — TABLET (≤ 1024px)
+       ===================================================================== */
+    @media (max-width: 1024px) {
+      .location-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .map-wrap {
+        height: 380px;
+      }
+    }
+
+    /* =====================================================================
+       RESPONSIVE — MOBILE (≤ 768px)
+       ===================================================================== */
+    @media (max-width: 768px) {
+      /* Hero goes single-column, mascot below text */
+      .hero .container {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 3rem;
+        padding-top: 2rem;
+      }
+
+      .hero-text {
+        align-items: center;
+      }
+
+      .wave-line-wrapper {
+        margin: 0 auto;
+      }
+
+      .ghost-glow  { width: 220px; height: 220px; }
+      .ghost-svg   { width: 220px; height: 220px; }
+      .hero-mascot { min-height: 280px; }
+
+      /* About goes single-column */
+      .about-card-inner {
+        grid-template-columns: 1fr;
+        padding: 2rem 1.5rem;
+        gap: 2rem;
+      }
+
+      /* Menu goes single-column */
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-card-wrap { height: 260px; }
+
+      /* Reviews summary stacks */
+      .rating-summary {
+        flex-direction: column;
+        gap: 2rem;
+        padding: 2.5rem 1.5rem;
+        margin: 4rem 1.5rem 0;
+      }
+
+      /* Navbar hides links, shows hamburger */
+      .navbar-links { display: none; }
+      .navbar .btn-order-desktop { display: none; }
+      .hamburger { display: flex; }
+
+      /* Footer stacks */
+      .footer-main {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+      }
+
+      /* Location contact grid stacks */
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =====================================================================
+       RESPONSIVE — SMALL MOBILE (≤ 480px)
+       ===================================================================== */
+    @media (max-width: 480px) {
+      .hero-title { font-size: clamp(2.8rem, 12vw, 4rem); }
+      .section-heading h2 { font-size: 2.2rem; }
+      .reviews-title { font-size: 2.2rem; }
+      .about-heading  { font-size: 2rem; }
+      .location-heading { font-size: 2.2rem; }
+      .footer-logo .logo-text { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===================================================================
+       NAVBAR
+       =================================================================== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+
+      <!-- Logo -->
+      <div class="navbar-logo" onclick="scrollToSection('top')">
+        <!-- Ghost icon SVG -->
+        <svg class="logo-ghost" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 20C60 20 40 60 40 100C40 140 40 180 40 180C40 180 50 170 60 180C70 190 80 170 90 180C100 190 110 170 120 180C130 190 140 170 150 180C160 190 160 180 160 180C160 180 160 140 160 100C160 60 140 20 100 20Z" fill="#F5F0E8"/>
+          <circle cx="80"  cy="80" r="8" fill="#050508"/>
+          <circle cx="120" cy="80" r="8" fill="#050508"/>
+          <path d="M90 105C90 105 100 115 110 105" stroke="#050508" stroke-width="5" stroke-linecap="round"/>
+          <path d="M160 90C170 80 180 70 190 80C200 90 180 110 170 120" stroke="#F5F0E8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">Casper Cuisine</span>
+      </div>
+
+      <!-- Desktop links -->
+      <ul class="navbar-links">
+        <li><button onclick="scrollToSection('top')">Home</button></li>
+        <li><button onclick="scrollToSection('menu')">Menu</button></li>
+        <li><button onclick="scrollToSection('about')">About</button></li>
+        <li><button onclick="scrollToSection('reviews')">Reviews</button></li>
+        <li><button onclick="scrollToSection('location')">Location</button></li>
+      </ul>
+
+      <!-- Order Now (desktop) -->
+      <a href="https://www.foodpanda.pk" target="_blank" rel="noreferrer" class="btn-order btn-order-desktop">Order Now</a>
+
+      <!-- Hamburger (mobile) -->
+      <button class="hamburger" id="hamburger-btn" aria-label="Open menu" onclick="openMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile fullscreen menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <button class="close-btn" aria-label="Close menu" onclick="closeMobileMenu()">&times;</button>
+    <button onclick="scrollToSection('top');   closeMobileMenu()">Home</button>
+    <button onclick="scrollToSection('menu');  closeMobileMenu()">Menu</button>
+    <button onclick="scrollToSection('about'); closeMobileMenu()">About</button>
+    <button onclick="scrollToSection('reviews'); closeMobileMenu()">Reviews</button>
+    <button onclick="scrollToSection('location'); closeMobileMenu()">Location</button>
+    <a href="https://www.foodpanda.pk" target="_blank" rel="noreferrer" class="btn-order-mobile" onclick="closeMobileMenu()">Order Now</a>
+  </div>
+
+
+  <!-- ===================================================================
+       HERO SECTION
+       =================================================================== -->
+  <section class="hero" id="top">
+    <div class="container">
+
+      <!-- Left: text content -->
+      <div class="hero-text reveal">
+        <!-- Rating badge -->
+        <div class="rating-badge">
+          <span class="star-icon">&#9733;</span>
+          <span>4.7 &nbsp;(311 reviews)</span>
+        </div>
+
+        <!-- Main title -->
+        <h1 class="hero-title">Casper Cuisine</h1>
+
+        <!-- Tagline -->
+        <p class="hero-tagline">Hauntingly Delicious</p>
+
+        <!-- Animated wavy gold line -->
+        <div class="wave-line-wrapper">
+          <div class="wave-line-inner">
+            <!-- Two identical waves placed side-by-side for seamless loop -->
+            <svg viewBox="0 0 100 20" preserveAspectRatio="none">
+              <path d="M0 10 Q12.5 0 25 10 T50 10 T75 10 T100 10"
+                    fill="none" stroke="#FFD500" stroke-width="2.5"
+                    filter="url(#wave-glow)"/>
+              <defs>
+                <filter id="wave-glow" x="-50%" y="-200%" width="200%" height="500%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur"/>
+                  <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                </filter>
+              </defs>
+            </svg>
+            <svg viewBox="0 0 100 20" preserveAspectRatio="none">
+              <path d="M0 10 Q12.5 0 25 10 T50 10 T75 10 T100 10"
+                    fill="none" stroke="#FFD500" stroke-width="2.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="hero-ctas">
+          <a href="https://www.foodpanda.pk" target="_blank" rel="noreferrer" class="btn-primary">Order Now</a>
+          <button class="btn-ghost-outline" onclick="scrollToSection('menu')">View Menu</button>
+        </div>
+      </div>
+
+      <!-- Right: ghost mascot -->
+      <div class="hero-mascot">
+        <!-- Ambient radial glow behind the ghost -->
+        <div class="ghost-glow"></div>
+
+        <!-- The friendly ghost SVG — floats and glows -->
+        <svg class="ghost-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Casper Cuisine ghost mascot">
+          <!-- Ghost body -->
+          <path d="M100 20C60 20 40 60 40 100C40 140 40 180 40 180C40 180 50 170 60 180C70 190 80 170 90 180C100 190 110 170 120 180C130 190 140 170 150 180C160 190 160 180 160 180C160 180 160 140 160 100C160 60 140 20 100 20Z" fill="#F5F0E8"/>
+          <!-- Eyes -->
+          <circle cx="80"  cy="80" r="8" fill="#050508"/>
+          <circle cx="120" cy="80" r="8" fill="#050508"/>
+          <!-- Smile -->
+          <path d="M90 105C90 105 100 115 110 105" stroke="#050508" stroke-width="5" stroke-linecap="round"/>
+          <!-- Waving arm -->
+          <path d="M160 90C170 80 180 70 190 80C200 90 180 110 170 120" stroke="#F5F0E8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       ABOUT SECTION
+       =================================================================== -->
+  <section class="about" id="about">
+    <div class="container">
+
+      <!-- Shimmer-bordered glass card -->
+      <div class="shimmer-border about-card-wrap reveal">
+        <div class="shimmer-inner about-card-inner">
+
+          <!-- Left: story text -->
+          <div>
+            <h2 class="about-heading">Our Story</h2>
+            <p class="about-text">
+              Welcome to Casper Cuisine, where flavor meets ambiance. We serve the most
+              legendary Zinger Burgers and artisanal pizzas in Soan Gardens, Islamabad.
+              Whether you're dining under our warm neon glow or enjoying it at home,
+              every bite is hauntingly delicious.
+            </p>
+            <span class="price-badge">Rs 1 – 4,000 / person</span>
+            <!-- Hours pill -->
+            <div class="hours-pill">
+              <!-- Clock icon -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span>Opens Daily at 3:00 PM</span>
+            </div>
+          </div>
+
+          <!-- Right: service icons -->
+          <div class="service-list">
+
+            <!-- Dine-in -->
+            <div class="service-item">
+              <div class="service-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+                  <path d="M7 2v20"/>
+                  <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </svg>
+              </div>
+              <div>
+                <p class="service-label">Dine-in</p>
+                <p class="service-sub">Cozy, neon-lit atmosphere</p>
+              </div>
+            </div>
+
+            <!-- Takeout -->
+            <div class="service-item">
+              <div class="service-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+              </div>
+              <div>
+                <p class="service-label">Takeout</p>
+                <p class="service-sub">Fast and fresh to go</p>
+              </div>
+            </div>
+
+            <!-- Delivery -->
+            <div class="service-item">
+              <div class="service-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="3" width="15" height="13" rx="1"/>
+                  <path d="M16 8h4l3 5v3h-7V8z"/>
+                  <circle cx="5.5"  cy="18.5" r="2.5"/>
+                  <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+              </div>
+              <div>
+                <p class="service-label">Delivery</p>
+                <p class="service-sub">Hot food at your doorstep</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       MENU HIGHLIGHTS SECTION
+       =================================================================== -->
+  <section class="menu" id="menu">
+    <div class="container">
+
+      <div class="section-heading">
+        <h2>Menu Highlights</h2>
+        <p>The favorites that keep Soan Gardens coming back.</p>
+      </div>
+
+      <div class="menu-grid">
+
+        <!-- Card 1: Zinger Burger (highlighted with shimmer border) -->
+        <div class="menu-card-wrap reveal reveal-delay-1">
+          <div class="menu-card-tilt" data-tilt>
+            <div class="menu-card-highlight-wrap" style="height:100%;">
+              <div class="menu-card-highlight-inner">
+                <!-- Chef's Pick badge -->
+                <span class="chefs-badge">Chef's Pick</span>
+
+                <!-- Burger / sandwich icon -->
+                <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px rgba(255,213,0,0.5))">
+                  <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+                </svg>
+
+                <h3 class="menu-card-title">Zinger Burger</h3>
+                <p class="menu-card-desc">Crispy, juicy, legendary.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Beef Burger Patty -->
+        <div class="menu-card-wrap reveal reveal-delay-2">
+          <div class="menu-card-tilt" data-tilt>
+            <div class="menu-card">
+              <!-- Beef / drumstick icon -->
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="#F5F0E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a4 4 0 0 1 4 4c0 1.5-.5 3-1.5 4L20 16a2 2 0 0 1-2.83 2.83L11 13c-1 1-2.5 1.5-4 1.5a4 4 0 0 1 0-8c1.5 0 3 .5 4 1.5L12 6V2z"/>
+              </svg>
+              <h3 class="menu-card-title">Beef Burger Patty</h3>
+              <p class="menu-card-desc">Thick, smoky, satisfying.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Pizza -->
+        <div class="menu-card-wrap reveal reveal-delay-3">
+          <div class="menu-card-tilt" data-tilt>
+            <div class="menu-card">
+              <!-- Pizza icon -->
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="#F5F0E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2C6.48 2 2 6.48 2 12"/>
+                <path d="M2 12c0 5.52 4.48 10 10 10s10-4.48 10-10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2L2 12l10 10 10-10L12 2z"/>
+                <circle cx="12" cy="12" r="2"/>
+              </svg>
+              <h3 class="menu-card-title">Pizza</h3>
+              <p class="menu-card-desc">Cheesy, loaded, beats the rest.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       REVIEWS SECTION
+       =================================================================== -->
+  <section class="reviews" id="reviews">
+    <div class="container">
+      <h2 class="reviews-title reveal">Customer Love</h2>
+    </div>
+
+    <!-- Infinite scrolling marquee (no JS needed — pure CSS animation) -->
+    <div class="marquee-outer">
+      <div class="marquee-track" id="marquee-track">
+        <!-- Original set of cards -->
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Beats Chezious easily — best pizza in Islamabad!"</p>
+          <p class="review-author">— Ali R.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Fast delivery, juicy burger, perfect every time."</p>
+          <p class="review-author">— Sarah K.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"The ghost theme is so cute and the food is amazing."</p>
+          <p class="review-author">— Zainab M.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Competitive staff, never disappoints."</p>
+          <p class="review-author">— Usman T.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Beats Rahat Pizza by miles. Zinger is 10/10."</p>
+          <p class="review-author">— Hassan A.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Hidden gem in Soan Gardens. Love the ambiance."</p>
+          <p class="review-author">— Fatima S.</p>
+        </div>
+        <!-- Duplicate set — JS will clone these for truly seamless looping -->
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Beats Chezious easily — best pizza in Islamabad!"</p>
+          <p class="review-author">— Ali R.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Fast delivery, juicy burger, perfect every time."</p>
+          <p class="review-author">— Sarah K.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"The ghost theme is so cute and the food is amazing."</p>
+          <p class="review-author">— Zainab M.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Competitive staff, never disappoints."</p>
+          <p class="review-author">— Usman T.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Beats Rahat Pizza by miles. Zinger is 10/10."</p>
+          <p class="review-author">— Hassan A.</p>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">"Hidden gem in Soan Gardens. Love the ambiance."</p>
+          <p class="review-author">— Fatima S.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rating summary with animated star bars -->
+    <div class="container">
+      <div class="glass-card rating-summary reveal">
+
+        <!-- Score -->
+        <div class="rating-score">
+          <div class="rating-number">4.7</div>
+          <div class="rating-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="rating-count">311 Reviews</div>
+        </div>
+
+        <!-- Distribution bars (widths animated by JS IntersectionObserver) -->
+        <div class="star-bars" id="star-bars">
+          <div class="star-bar-row">
+            <span class="star-bar-label">5 &#9733;</span>
+            <div class="star-bar-track">
+              <div class="star-bar-fill" data-pct="60"></div>
+            </div>
+            <span class="star-bar-pct">60%</span>
+          </div>
+          <div class="star-bar-row">
+            <span class="star-bar-label">4 &#9733;</span>
+            <div class="star-bar-track">
+              <div class="star-bar-fill" data-pct="25"></div>
+            </div>
+            <span class="star-bar-pct">25%</span>
+          </div>
+          <div class="star-bar-row">
+            <span class="star-bar-label">3 &#9733;</span>
+            <div class="star-bar-track">
+              <div class="star-bar-fill" data-pct="9"></div>
+            </div>
+            <span class="star-bar-pct">9%</span>
+          </div>
+          <div class="star-bar-row">
+            <span class="star-bar-label">2 &#9733;</span>
+            <div class="star-bar-track">
+              <div class="star-bar-fill" data-pct="4"></div>
+            </div>
+            <span class="star-bar-pct">4%</span>
+          </div>
+          <div class="star-bar-row">
+            <span class="star-bar-label">1 &#9733;</span>
+            <div class="star-bar-track">
+              <div class="star-bar-fill" data-pct="2"></div>
+            </div>
+            <span class="star-bar-pct">2%</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       LOCATION & CONTACT SECTION
+       =================================================================== -->
+  <section class="location" id="location">
+    <div class="container">
+      <div class="location-grid">
+
+        <!-- Left: contact details -->
+        <div class="reveal from-left">
+          <h2 class="location-heading">Find Us</h2>
+          <p class="location-subtext">
+            Located in the heart of Soan Gardens. Come for the neon, stay for the flavor.
+            We're ready to serve you every evening from 3 PM.
+          </p>
+
+          <!-- Address -->
+          <a href="https://maps.google.com/maps?q=Casper+Cuisine+Soan+Gardens+Islamabad"
+             target="_blank" rel="noreferrer" class="address-card">
+            <div class="pin-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <div class="ping-dot"></div>
+            </div>
+            <div>
+              <h3>Address</h3>
+              <p>Garden, Plot 16D Soan Ave, Block D<br>Soan Gardens, Islamabad, 44000, Pakistan</p>
+            </div>
+          </a>
+
+          <!-- Phone & WhatsApp -->
+          <div class="contact-grid">
+            <a href="tel:+923321133044" class="contact-card phone-card">
+              <div class="contact-icon-wrap phone-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6.29 6.29l.9-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="contact-label">Call Us</p>
+                <p class="contact-value">+92 332 1133044</p>
+              </div>
+            </a>
+
+            <a href="https://wa.me/923321133044" target="_blank" rel="noreferrer" class="contact-card whatsapp-card">
+              <div class="contact-icon-wrap whatsapp-icon-wrap">
+                <!-- WhatsApp SVG logo -->
+                <svg viewBox="0 0 24 24" fill="#25D366" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="contact-label">WhatsApp</p>
+                <p class="contact-value">+92 332 1133044</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Google Maps embed -->
+        <div class="map-wrap reveal from-right">
+          <div class="map-inner">
+            <iframe
+              title="Casper Cuisine location on Google Maps"
+              src="https://maps.google.com/maps?q=Casper+Cuisine+Soan+Gardens+Islamabad&output=embed"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       FOOTER
+       =================================================================== -->
+  <footer class="footer" id="footer">
+    <div class="container">
+
+      <div class="footer-main">
+        <!-- Logo -->
+        <div class="footer-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+          <svg class="logo-ghost" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M100 20C60 20 40 60 40 100C40 140 40 180 40 180C40 180 50 170 60 180C70 190 80 170 90 180C100 190 110 170 120 180C130 190 140 170 150 180C160 190 160 180 160 180C160 180 160 140 160 100C160 60 140 20 100 20Z" fill="#F5F0E8"/>
+            <circle cx="80"  cy="80" r="8" fill="#050508"/>
+            <circle cx="120" cy="80" r="8" fill="#050508"/>
+            <path d="M90 105C90 105 100 115 110 105" stroke="#050508" stroke-width="5" stroke-linecap="round"/>
+            <path d="M160 90C170 80 180 70 190 80C200 90 180 110 170 120" stroke="#F5F0E8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">Casper Cuisine</span>
+        </div>
+
+        <!-- Quick links -->
+        <ul class="footer-links">
+          <li><button onclick="scrollToSection('top')">Home</button></li>
+          <li><button onclick="scrollToSection('menu')">Menu</button></li>
+          <li><button onclick="scrollToSection('about')">About</button></li>
+          <li><button onclick="scrollToSection('reviews')">Reviews</button></li>
+          <li><button onclick="scrollToSection('location')">Location</button></li>
+        </ul>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="footer-bottom">
+        <p>Garden, Plot 16D Soan Ave, Soan Gardens Block D, Islamabad</p>
+        <p>&copy; 2024 Casper Cuisine. All rights reserved.</p>
+      </div>
+
+    </div>
+  </footer>
+
+
+  <!-- ===================================================================
+       BACK TO TOP BUTTON (fixed, appears after scrolling 500px)
+       =================================================================== -->
+  <button class="back-to-top" id="back-to-top-btn"
+          aria-label="Back to top"
+          onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
+
+  <!-- ===================================================================
+       JAVASCRIPT — Readable, commented vanilla JS
+       =================================================================== -->
+  <script>
+    /* ==================================================================
+       1. NAVBAR — shrink + frosted glass on scroll
+       ================================================================== */
+    const navbar = document.getElementById('navbar');
+
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 20) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+
+    /* ==================================================================
+       2. SMOOTH SCROLL NAVIGATION
+       Scrolls to any section by its HTML id attribute.
+       ================================================================== */
+    function scrollToSection(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+
+    /* ==================================================================
+       3. MOBILE MENU — open / close
+       ================================================================== */
+    var mobileMenu = document.getElementById('mobile-menu');
+
+    function openMobileMenu() {
+      mobileMenu.classList.add('open');
+      document.body.style.overflow = 'hidden'; /* prevent background scroll */
+    }
+
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    /* Close mobile menu if user clicks outside the inner content */
+    mobileMenu.addEventListener('click', function (e) {
+      if (e.target === mobileMenu) {
+        closeMobileMenu();
+      }
+    });
+
+
+    /* ==================================================================
+       4. SCROLL REVEAL — fade + slide elements in when they enter viewport
+       Uses IntersectionObserver for performance (triggers once per element).
+       ================================================================== */
+    var revealElements = document.querySelectorAll('.reveal');
+
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target); /* fire only once */
+        }
+      });
+    }, {
+      threshold: 0.12,         /* trigger when 12% of the element is visible */
+      rootMargin: '0px 0px -60px 0px' /* a little offset from the bottom */
+    });
+
+    revealElements.forEach(function (el) {
+      revealObserver.observe(el);
+    });
+
+    /* Trigger hero elements immediately (they're in the viewport on load) */
+    var heroReveals = document.querySelectorAll('.hero .reveal');
+    heroReveals.forEach(function (el) {
+      /* Small delay so the animation plays on page load, not instantly */
+      setTimeout(function () {
+        el.classList.add('visible');
+      }, 200);
+    });
+
+
+    /* ==================================================================
+       5. STAR RATING BARS — animate fill widths when scrolled into view
+       ================================================================== */
+    var starBarsSection = document.getElementById('star-bars');
+    var starBarsFired   = false;
+
+    var starBarsObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && !starBarsFired) {
+          starBarsFired = true;
+
+          /* Find every fill bar and set its width to its data-pct value */
+          var fills = document.querySelectorAll('.star-bar-fill');
+          fills.forEach(function (fill, index) {
+            var targetPct = fill.getAttribute('data-pct');
+            /* Stagger each bar slightly for a nice cascading effect */
+            setTimeout(function () {
+              fill.style.width = targetPct + '%';
+            }, index * 120);
+          });
+
+          starBarsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    if (starBarsSection) {
+      starBarsObserver.observe(starBarsSection);
+    }
+
+
+    /* ==================================================================
+       6. 3D TILT EFFECT — menu cards respond to mouse position
+       Applied to every element with [data-tilt].
+       ================================================================== */
+    var tiltCards = document.querySelectorAll('[data-tilt]');
+
+    tiltCards.forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var rect     = card.getBoundingClientRect();
+        var x        = e.clientX - rect.left;   /* cursor X inside card */
+        var y        = e.clientY - rect.top;    /* cursor Y inside card */
+        var centerX  = rect.width  / 2;
+        var centerY  = rect.height / 2;
+
+        /* Map cursor position to rotation: max ±5 degrees */
+        var rotateX  = ((y - centerY) / centerY) * -5;
+        var rotateY  = ((x - centerX) / centerX) *  5;
+
+        card.style.transform =
+          'rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg)';
+      });
+
+      /* Reset tilt when cursor leaves */
+      card.addEventListener('mouseleave', function () {
+        /* Smooth spring-back */
+        card.style.transition = 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
+        card.style.transform  = 'rotateX(0deg) rotateY(0deg)';
+
+        /* Remove transition override after spring-back so hover is snappy again */
+        setTimeout(function () {
+          card.style.transition = '';
+        }, 500);
+      });
+    });
+
+
+    /* ==================================================================
+       7. BACK-TO-TOP BUTTON — show when scrolled past 500px
+       ================================================================== */
+    var backToTopBtn = document.getElementById('back-to-top-btn');
+
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 500) {
+        backToTopBtn.classList.add('visible');
+      } else {
+        backToTopBtn.classList.remove('visible');
+      }
+    });
+  </script>
+
+</body>
+</html>
